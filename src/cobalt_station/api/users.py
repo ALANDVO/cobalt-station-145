@@ -15,8 +15,18 @@ def get_user_service(request: Request) -> UserService:
 
 
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_user(user_create: UserCreate, service: UserService = Depends(get_user_service)) -> UserResponse:
+async def create_user(user_create: UserCreate, request: Request, service: UserService = Depends(get_user_service)) -> UserResponse:
     """Create a new user with isolated workspace."""
+    # Validate specialist_id refers to an existing agent
+    if user_create.specialist_id is not None:
+        agent_service = request.app.state.agent_service
+        try:
+            agent_service.get_agent(user_create.specialist_id)
+        except KeyError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Specialist agent not found: {user_create.specialist_id}",
+            )
     user = service.create_user(user_create)
     return UserResponse.from_user(user)
 
