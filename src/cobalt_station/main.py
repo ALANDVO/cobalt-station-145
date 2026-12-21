@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from cobalt_station.api.health import router as health_router
 from cobalt_station.api.agents import router as agents_router
 from cobalt_station.api.users import router as users_router
+from cobalt_station.api.admin_specialists import router as admin_specialists_router
 from cobalt_station.services.agent_service import AgentService
 from cobalt_station.services.user_service import UserService
 from cobalt_station.mcp.server import create_mcp_routes
@@ -42,6 +43,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(agents_router)
     app.include_router(users_router)
+    app.include_router(admin_specialists_router)
 
     return app
 
