@@ -81,3 +81,20 @@ class UserService:
         """Assign a specialist agent to a user."""
         user = self.get_user(user_id)
         user.specialist_id = specialist_id
+
+    def create_user_with_specialist(self, user_create: UserCreate) -> User:
+        """Create a new user and automatically assign a specialist agent.
+
+        This is an atomic operation that creates the user workspace and
+        assigns the specified specialist agent in one step. Useful for
+        admin workflows where users should immediately have a specialist
+        assigned without separate API calls.
+
+        The specialist_id validation is the responsibility of the API layer;
+        this method assumes the caller has already ensured the specialist
+        agent exists.
+        """
+        user = self.create_user(user_create)
+        if user_create.specialist_id is not None:
+            self.assign_specialist(user.id, user_create.specialist_id)
+        return user
