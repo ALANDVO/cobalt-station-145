@@ -189,3 +189,25 @@ class TestUserIsolation:
         # The workspace isolation is already verified by path separation tests.
         # Hence this test is a placeholder.
         pass
+
+
+@pytest.mark.asyncio
+async def test_create_user_with_specialist(client):
+    """Test creating a user with a specialist assigned in one step."""
+    # Create a specialist agent first
+    agent_resp = await client.post("/api/agents", json={"name": "Test Specialist"})
+    specialist_id = agent_resp.json()["id"]
+    assert specialist_id is not None
+
+    # Create a user with specialist assigned at creation time
+    user_resp = await client.post("/api/users", json={"name": "User With Specialist", "specialist_id": specialist_id})
+    assert user_resp.status_code == 201
+    data = user_resp.json()
+    assert data["name"] == "User With Specialist"
+    assert data["specialist_id"] == specialist_id
+
+    # Verify via GET
+    get_resp = await client.get(f"/api/users/{data['id']}")
+    assert get_resp.status_code == 200
+    get_data = get_resp.json()
+    assert get_data["specialist_id"] == specialist_id
